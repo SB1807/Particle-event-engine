@@ -1,0 +1,25 @@
+
+*.bin
+
+# Visual Studio cache & user-specific settings
+.vs/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+
+# Build directories
+x64/
+x86/
+Debug/
+Release/
+Build/
+
+# Compiled binaries, object files, and build logs
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.tlog
+*.lastbuildstate
+*.log
