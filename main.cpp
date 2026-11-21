@@ -6,7 +6,7 @@
 
 #include "event_format.h"
 #include "memory_pool.h"
-
+#include "event_parser.h"
 
 void test_memory_pool() {
 	
@@ -84,5 +84,19 @@ int main() {
 	std::cout << "Total particles: " << expected_bytes << " bytes ( " << (expected_bytes / (1024.0 * 1024.0)) << " MB)\n";
 
 	test_memory_pool();
+
+
+
+	std::cout << "\n__ZeroCopy_Parser__\n";
+	ParseStats stats = run_zero_copy_parser("events.bin");
+
+	std::cout << "Events parsed: " << stats.total_events << "\n";
+	std::cout << "Particles parsed " << stats.total_particles << "\n";
+	std::cout << "Trigered events " << stats.triggered_events << "\n";
+	std::cout << "Parsed time " << stats.elapsed_ms << "ms\n";
+	std::cout << " Throughput : " << stats.throughput_mb_s << "MB/s\n";
+
+
+
 	return 0;
 }

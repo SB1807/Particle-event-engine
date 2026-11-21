@@ -141,6 +141,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="event_format.h" />
+    <ClInclude Include="event_parser.h" />
     <ClInclude Include="memory_pool.h" />
   </ItemGroup>
   <ItemGroup>
