@@ -2,7 +2,29 @@
 #include <fstream>
 #include <random>
 #include <vector>
+
+
 #include "event_format.h"
+#include "memory_pool.h"
+
+
+void test_memory_pool() {
+	
+	MemoryPool pool(1024 * 1024);
+
+
+	EventHeader* hdr = pool.create<EventHeader>(EventHeader{ 101, 1700000000000ULL, 2 });
+	Particle* p1 = pool.create<Particle>(Particle{ 1,45.2f, 10.0f, -5.0f, 3.2f });
+	Particle* p2 = pool.create<Particle>(Particle{ 0, 12.8f, -2.0f, 4.0f, 1.1f });
+
+	std::cout << "\n__Memory pool test__\n";
+	std::cout << "Event ID: " << hdr->event_id << " | Particle 1 Energy: " << p1->energy << " GeV\n";
+	std::cout << "Bytes used: " << pool.used() << " / " << pool.capacity() << "\n";
+
+	
+	pool.reset();
+	std::cout << "Bytes used after reset: " << pool.used() << "\n";
+}
 
 int main() {
 	const uint32_t Total_events = 1'000'000;
@@ -61,6 +83,6 @@ int main() {
 	std::cout << "Done!\n";
 	std::cout << "Total particles: " << expected_bytes << " bytes ( " << (expected_bytes / (1024.0 * 1024.0)) << " MB)\n";
 
-
+	test_memory_pool();
 	return 0;
 }
