@@ -7,6 +7,7 @@
 #include "event_format.h"
 #include "memory_pool.h"
 #include "event_parser.h"
+#include "parallel_parser.h"
 
 void test_memory_pool() {
 	
@@ -96,6 +97,17 @@ int main() {
 	std::cout << "Parsed time " << stats.elapsed_ms << "ms\n";
 	std::cout << " Throughput : " << stats.throughput_mb_s << "MB/s\n";
 
+
+
+	std::cout << "\n__Multi-threaded Parser( " << std::thread::hardware_concurrency() << " threads)__\n";
+	ParseStats pstats = run_parallel_parser("events.bin");
+
+	std::cout << "Events parsed:     " << pstats.total_events << "\n";
+	std::cout << "Particles parsed: " << pstats.total_particles << "\n";
+	std::cout << "Triggered events: " << pstats.triggered_events << "\n";
+	std::cout << "Parse time: " << pstats.elapsed_ms << " ms\n";
+	std::cout << "Throughput: " << pstats.throughput_mb_s << " MB/s\n";
+	std::cout << "Speedup: " << (stats.elapsed_ms / pstats.elapsed_ms) << "x\n";
 
 
 	return 0;
