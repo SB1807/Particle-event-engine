@@ -143,6 +143,7 @@
     <ClInclude Include="event_format.h" />
     <ClInclude Include="event_parser.h" />
     <ClInclude Include="memory_pool.h" />
+    <ClInclude Include="naive_parser.h" />
     <ClInclude Include="parallel_parser.h" />
   </ItemGroup>
   <ItemGroup>

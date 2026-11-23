@@ -1,0 +1,7 @@
+Implementation,Threads,Time_ms,Throughput_MB_s,Speedup_vs_Naive,Triggered_Events
+Naive_ifstream_vector,1,137.135,452.031,1.00,215877
+Naive_in_memory , 1,57.6965,1074.4,1.00,215877
+ZeroCopy_MemoryPool,1,18.6977,3315.33,7.3343,215877
+ZeroCopy_MemoryPool,4,6.2718,9883.78,21.8653,215877
+ZeroCopy_MemoryPool,8,5.0872,12185.3,26.9568,215877
+ZeroCopy_MemoryPool,16,7.2613,8536.91,18.8857,215877

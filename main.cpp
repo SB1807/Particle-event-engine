@@ -8,6 +8,7 @@
 #include "memory_pool.h"
 #include "event_parser.h"
 #include "parallel_parser.h"
+#include "naive_parser.h"
 
 void test_memory_pool() {
 	
@@ -98,16 +99,52 @@ int main() {
 	std::cout << " Throughput : " << stats.throughput_mb_s << "MB/s\n";
 
 
+	std::cout << "\n__ Multi-Run Scaling Benchmark (Median of 1000 runs)__\n";
 
-	std::cout << "\n__Multi-threaded Parser( " << std::thread::hardware_concurrency() << " threads)__\n";
-	ParseStats pstats = run_parallel_parser("events.bin");
+	ParseStats baseline = benchmark_parallel_parser("events.bin", 1, 1000);
+	std::cout << "1 thread  | " << baseline.elapsed_ms << " ms | "
+		<< baseline.throughput_mb_s << " MB/s | 1.00x | Triggered: "
+		<< baseline.triggered_events << "\n";
 
-	std::cout << "Events parsed:     " << pstats.total_events << "\n";
-	std::cout << "Particles parsed: " << pstats.total_particles << "\n";
-	std::cout << "Triggered events: " << pstats.triggered_events << "\n";
-	std::cout << "Parse time: " << pstats.elapsed_ms << " ms\n";
-	std::cout << "Throughput: " << pstats.throughput_mb_s << " MB/s\n";
-	std::cout << "Speedup: " << (stats.elapsed_ms / pstats.elapsed_ms) << "x\n";
+	for (unsigned int threads : { 4u, 8u, 16u }) {
+		ParseStats res = benchmark_parallel_parser("events.bin", threads, 1000);
+		double speedup = baseline.elapsed_ms / res.elapsed_ms;
+		std::cout << threads << " threads | " << res.elapsed_ms << " ms | "
+			<< res.throughput_mb_s << " MB/s | "
+			<< speedup << "x | Triggered: "
+			<< res.triggered_events << "\n";
+	}
+
+
+	std::cout << "\n__Full Comparision__\n";
+	ParseStats naive_stream = run_naive_streaming_parser("events.bin");
+	ParseStats naive_mem = run_naive_in_memory_parser("events.bin");
+
+	std::cout << "Naive streaming(I/O+vector) | " << naive_stream.elapsed_ms << " ms | "
+		<< naive_stream.throughput_mb_s << " MB/s |  | Triggered: "
+		<< naive_stream.triggered_events << "\n";
+
+	std::cout << "Naive In-Mmeory (RAM+Vector) | " << naive_mem.elapsed_ms << " ms | "
+		<< naive_mem.throughput_mb_s << "MB/s | Triggered: "
+		<< naive_mem.triggered_events << "\n";
+
+	std::ofstream csv("benchmarks.csv");
+	csv << "Implementation,Threads,Time_ms,Throughput_MB_s,Speedup_vs_Naive,Triggered_Events\n";
+	csv << "Naive_ifstream_vector,1," << naive_stream.elapsed_ms << "," << naive_stream.throughput_mb_s << ",1.00," << naive_stream.triggered_events << "\n";
+	csv << "Naive_in_memory , 2," << naive_mem.elapsed_ms << "," << naive_mem.throughput_mb_s << ",1.00," << naive_mem.triggered_events << "\n";
+	for (unsigned int threads : { 1u, 4u, 8u, 16u }) {
+		ParseStats res = benchmark_parallel_parser("events.bin", threads, 1000);
+		double speedup = naive_stream.elapsed_ms / res.elapsed_ms;
+		std::cout << "ZeroCopy (" << threads << " threads)   | " << res.elapsed_ms << " ms | "
+			<< res.throughput_mb_s << " MB/s | "
+			<< speedup << "x | Triggered: "
+			<< res.triggered_events << "\n";
+
+		csv << "ZeroCopy_MemoryPool," << threads << "," << res.elapsed_ms << ","
+			<< res.throughput_mb_s << "," << speedup << "," << res.triggered_events << "\n";
+	}
+	csv.close();
+	std::cout << "Saved results to benchmarks.csv\n";
 
 
 	return 0;
